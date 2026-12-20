@@ -13,10 +13,11 @@ public class Exercise
     public MovementPattern MovementPattern { get; private set; }
     public ExerciseType ExerciseType { get; private set; }
     public bool IsArchived { get; private set; }
-
     public Guid? OwnerId { get; private set; }
-
     public DateTime CreatedAt { get; private set; }
+
+    private readonly List<ExerciseMuscleGroup> _muscleGroups = new();
+    public IReadOnlyCollection<ExerciseMuscleGroup> MuscleGroups => _muscleGroups.AsReadOnly();
 
     private Exercise() { }
 
@@ -52,5 +53,29 @@ public class Exercise
             throw new ArgumentException($"Exercise name cannot exceed {NameMaxLength} characters.", nameof(name));
 
         Name = trimmed;
+    }
+
+    public void AddMuscleGroup(Guid muscleGroupId, bool isPrimary)
+    {
+        var existing = _muscleGroups.FirstOrDefault(x => x.MuscleGroupId == muscleGroupId);
+
+        if(existing != null)
+        {
+            existing.SetPrimary(isPrimary);
+            return;
+        }
+
+        _muscleGroups.Add(new ExerciseMuscleGroup(Id, muscleGroupId, isPrimary));
+
+    }
+
+    public void RemoveMuscleGroup(Guid muscleGroupId)
+    {
+        var existing = _muscleGroups.FirstOrDefault(x => x.MuscleGroupId == muscleGroupId);
+
+        if (existing != null)
+        {
+            _muscleGroups.Remove(existing);
+        }
     }
 }

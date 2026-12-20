@@ -57,5 +57,43 @@ public class ExerciseTest
 
         Assert.Throws<ArgumentException>(() => exercise.Rename(""));
     }
+
+    [Fact]
+    public void AddMuscleGroup_adds_links()
+    {
+        var exercise = new Exercise("Bench Press", Equipment.Barbell, MovementPattern.Push, ExerciseType.Compound);
+
+        var chestId = Guid.NewGuid();
+
+        exercise.AddMuscleGroup(chestId, isPrimary: true);
+
+        var links = Assert.Single(exercise.MuscleGroups);
+        Assert.Equal(chestId, links.MuscleGroupId);
+        Assert.True(links.IsPrimary);
+    }
+
+    [Fact]
+    public void AddMuscleGroup_twice_updates_IsPrimary_instead_of_duplicating()
+    {
+        var exercise = new Exercise("Bench Press", Equipment.Barbell, MovementPattern.Push, ExerciseType.Compound);
+
+        var chestId = Guid.NewGuid();
+
+        exercise.AddMuscleGroup(chestId, isPrimary: false);
+        exercise.AddMuscleGroup(chestId, isPrimary: true);
+
+        var links = Assert.Single(exercise.MuscleGroups);
+        Assert.True(links.IsPrimary);
+    }
+
+    [Fact]
+    public void RemoveMuscleGroup_unknown_id_does_nothing()
+    {
+        var exercise = new Exercise("Bench Press", Equipment.Barbell, MovementPattern.Push, ExerciseType.Compound);
+
+        exercise.RemoveMuscleGroup(Guid.NewGuid());
+
+        Assert.Empty(exercise.MuscleGroups);
+    }
 }
 
