@@ -49,5 +49,13 @@ public class ExerciseTest
 
         Assert.True(exercise.IsArchived);
     }
+
+    [Fact]
+    public void Rename_rejects_blank_name()
+    {
+        var exercise = new Exercise("BenchPress", Equipment.Barbell, MovementPattern.Push, ExerciseType.Compound);
+
+        Assert.Throws<ArgumentException>(() => exercise.Rename(""));
+    }
 }
 
