@@ -1,8 +1,15 @@
+using RepLog.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration.GetConnectionString("RepLog")
+    ?? throw new InvalidOperationException("Connection string 'RepLog' is missing.");
+builder.Services.AddInfrastructure(connectionString);
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
