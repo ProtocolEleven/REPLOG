@@ -1,0 +1,16 @@
+﻿using RepLog.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RepLog.Application.Auth
+{
+    public interface IUserRepository
+    {
+        Task<bool> EmailExistsAsync(string email, CancellationToken ct = default);
+
+        Task AddAsync(User user, CancellationToken ct = default);
+    }
+}

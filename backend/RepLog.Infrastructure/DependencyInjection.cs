@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using RepLog.Application.Auth;
+using RepLog.Infrastructure.Auth;
 using RepLog.Infrastructure.Persistence;
+using RepLog.Infrastructure.Persistence.Repositories;
 
 namespace RepLog.Infrastructure
 {
@@ -10,6 +13,10 @@ namespace RepLog.Infrastructure
         {
             services.AddDbContext<RepLogDbContext>(options =>
                 options.UseSqlServer(connectionString));
+
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddSingleton<IPasswordHasher, PasswordHasher>();
+            services.AddScoped<AuthService>();
 
             return services;
         }
