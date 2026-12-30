@@ -32,6 +32,8 @@ namespace RepLog.Domain.Entities
 
         public void ChangePreferredUnit(WeightUnit unit) => PreferredUnit = unit;
 
+        public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
+
         public void SetDisplayName(string displayName)
         {
             if(String.IsNullOrWhiteSpace(displayName))
@@ -56,7 +58,9 @@ namespace RepLog.Domain.Entities
             if (!trimmedemail.Contains('@'))
                 throw new ArgumentException("Email is not valid.", nameof(trimmedemail));
 
-            Email = trimmedemail;
+            var normalizedEmail = NormalizeEmail(trimmedemail);
+
+            Email = normalizedEmail;
         }
 
     }

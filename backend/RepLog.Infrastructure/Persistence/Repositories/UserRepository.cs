@@ -22,5 +22,10 @@ namespace RepLog.Infrastructure.Persistence.Repositories
         {
             return await dbContext.Users.AnyAsync(u => u.Email == email, ct);
         }
+
+        public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+        {
+            return await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+        }
     }
 }

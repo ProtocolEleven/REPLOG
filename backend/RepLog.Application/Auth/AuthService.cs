@@ -1,15 +1,8 @@
 ﻿using RepLog.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading.Tasks;
-using static RepLog.Application.Auth.AuthContracts;
 
 namespace RepLog.Application.Auth
 {
-    public class AuthService(IUserRepository user, IPasswordHasher hasher)
+    public class AuthService(IUserRepository user, IPasswordHasher hasher, ITokenService token)
     {
         public const int PasswordMinLength = 8;
 
@@ -29,6 +22,20 @@ namespace RepLog.Application.Auth
             await user.AddAsync(newUser, ct);
 
             return new UserResponse(newUser.Id, newUser.Email, newUser.DisplayName);
+        }
+
+        public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
+        {
+            var existingUser = await user.GetByEmailAsync(User.NormalizeEmail(request.Email));
+
+            if (existingUser == null || !hasher.Verify(request.Password, existingUser.PasswordHash)) 
+            {
+                throw new InvalidCredentialsException(); 
+            }
+
+            var userToken = token.CreateAccessToken(existingUser);
+
+            return new LoginResponse(userToken, new UserResponse(existingUser.Id, existingUser.Email, existingUser.DisplayName));
         }
     }
 }
