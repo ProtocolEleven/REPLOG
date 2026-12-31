@@ -26,7 +26,7 @@ namespace RepLog.Application.Auth
 
         public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
         {
-            var existingUser = await user.GetByEmailAsync(User.NormalizeEmail(request.Email));
+            var existingUser = await user.GetByEmailAsync(User.NormalizeEmail(request.Email), ct);
 
             if (existingUser == null || !hasher.Verify(request.Password, existingUser.PasswordHash)) 
             {

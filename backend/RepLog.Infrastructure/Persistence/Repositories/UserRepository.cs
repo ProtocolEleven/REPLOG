@@ -15,7 +15,7 @@ namespace RepLog.Infrastructure.Persistence.Repositories
         {
             dbContext.Users.Add(user);
 
-            await dbContext.SaveChangesAsync();
+            await dbContext.SaveChangesAsync(ct);
         }
 
         public async Task<bool> EmailExistsAsync(string email, CancellationToken ct = default)

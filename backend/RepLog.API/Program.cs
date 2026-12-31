@@ -1,4 +1,5 @@
 using RepLog.Infrastructure;
+using RepLog.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +9,12 @@ builder.Services.AddControllers();
 
 var connectionString = builder.Configuration.GetConnectionString("RepLog")
     ?? throw new InvalidOperationException("Connection string 'RepLog' is missing.");
-builder.Services.AddInfrastructure(connectionString);
+
+var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+if (jwtOptions.Key.Length < 32)
+    throw new InvalidOperationException("Jwt:Key is missing or shorter than 32 characters.");
+
+builder.Services.AddInfrastructure(connectionString, jwtOptions);
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

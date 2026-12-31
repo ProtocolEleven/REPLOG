@@ -9,7 +9,7 @@ namespace RepLog.Infrastructure
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, JwtOptions jwtoptions)
         {
             services.AddDbContext<RepLogDbContext>(options =>
                 options.UseSqlServer(connectionString));
@@ -17,6 +17,8 @@ namespace RepLog.Infrastructure
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddSingleton<IPasswordHasher, PasswordHasher>();
             services.AddScoped<AuthService>();
+            services.AddSingleton(jwtoptions);
+            services.AddSingleton<ITokenService, JwtTokenService>();
 
             return services;
         }

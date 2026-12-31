@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RepLog.Application.Auth;
-using static RepLog.Application.Auth.AuthContracts;
+
 
 namespace RepLog.API.Controllers
 {
@@ -25,6 +25,21 @@ namespace RepLog.API.Controllers
             catch (ArgumentException ex) 
             {
                 return Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
+        {
+            try
+            {
+                var user = await auth.LoginAsync(request, ct);
+
+                return Ok(user);
+            }
+            catch (InvalidCredentialsException ex)
+            {
+                return Problem(ex.Message, statusCode: StatusCodes.Status401Unauthorized);
             }
         }
     }
